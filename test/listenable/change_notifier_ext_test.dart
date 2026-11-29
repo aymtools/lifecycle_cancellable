@@ -3,34 +3,44 @@ import 'package:cancellable/cancellable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+class _TestChangeNotifier extends ChangeNotifier {
+  bool isDisposed = false;
+
+  @override
+  void dispose() {
+    isDisposed = true;
+    super.dispose();
+  }
+}
+
 void main() {
   group('ChangeNotifierCancellableV2', () {
     test('bindCancellable disposes on cancel', () {
-      final notifier = ValueNotifier<int>(0);
+      final notifier = _TestChangeNotifier();
       final cancellable = Cancellable();
 
       // 将 ChangeNotifier 绑定到 Cancellable
       notifier.bindCancellable(cancellable);
       expect(cancellable.isAvailable, true);
+      expect(notifier.isDisposed, false);
 
       // 当 Cancellable 被取消时，自动触发 notifier.dispose()
       cancellable.cancel();
       expect(cancellable.isAvailable, false);
-
-      // 验证向已被 dispose 的 ChangeNotifier 添加监听器会抛出 FlutterError
-      expect(() => notifier.addListener(() {}), throwsFlutterError);
+      // 验证已被正常调用 dispose
+      expect(notifier.isDisposed, true);
     });
 
     test(
         'bindCancellable with already unavailable cancellable disposes immediately',
         () {
-      final notifier = ValueNotifier<int>(0);
+      final notifier = _TestChangeNotifier();
       // 创建一个初始已处于取消状态的 Cancellable
       final cancellable = Cancellable.cancelled();
 
       // 绑定已取消的 Cancellable，应当立刻同步触发 dispose()
       notifier.bindCancellable(cancellable);
-      expect(() => notifier.addListener(() {}), throwsFlutterError);
+      expect(notifier.isDisposed, true);
     });
 
     test('bindCancellable throws assertion error when binding twice', () {

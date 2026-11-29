@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:an_lifecycle_cancellable/src/configs.dart';
 import 'package:anlifecycle/anlifecycle.dart';
 import 'package:cancellable/cancellable.dart';
 import 'package:flutter/foundation.dart';
@@ -73,9 +74,11 @@ class _LiveCancellableManagerObserver extends _LifecycleEventObserverWrapper {
   final Cancellable _cancellable;
   final WeakReference<ILifecycle> _lifecycle;
 
-  Cancellable _makeCancellableForLive(Cancellable? other, bool weakRef) =>
-      _cancellable.makeCancellable(
-          infectious: false, father: other, weakRef: weakRef);
+  Cancellable _makeCancellableForLive(Cancellable? other, bool weakRef) {
+    final result = _cancellable.makeCancellable(
+        infectious: false, father: other, weakRef: weakRef);
+    return result;
+  }
 
   _LiveCancellableManagerObserver(ILifecycle lifecycle)
       : _lifecycle = WeakReference(lifecycle),
@@ -98,8 +101,11 @@ class _LiveCancellableManagerObserver extends _LifecycleEventObserverWrapper {
 
 extension LifecycleObserverRegistryCacnellable on ILifecycle {
   /// 构建一个绑定到[lifecycle]的[Cancellable]
-  /// *[weakRef] 是否是弱引用的 保持兼容性为 false 将在3.0版本改为 true
-  Cancellable makeLiveCancellable({Cancellable? other, bool weakRef = false}) {
+  /// *[weakRef] 是否是弱引用的 保持兼容性为 false 将在未来的版本改为 true
+  Cancellable makeLiveCancellable({Cancellable? other, bool? weakRef}) {
+    weakRef ??= AnLifecycleCancellableSupports
+        .lifecycleObserverRegistryCancellableExt.makeLiveCancellable.weakRef;
+
     // 不在需要进行断言 destroy 时返回一个已经cancel的cancellable
     // assert(currentLifecycleState > LifecycleState.destroyed,
     //     'Must be used before destroyed.');

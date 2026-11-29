@@ -1,17 +1,25 @@
 import 'dart:async';
 
+import 'package:an_lifecycle_cancellable/src/configs.dart';
 import 'package:an_lifecycle_cancellable/src/listenable/value_notifier.dart';
 import 'package:cancellable/cancellable.dart';
 import 'package:flutter/widgets.dart';
 
 extension StreamToolsCollectAsStateExt<T> on Stream<T> {
   /// Collects the stream as a [ValueNotifier].
+  /// * [initial] initial value
+  /// [initialAllowNull] 是否允许 initial 为 null, 默认为[AnLifecycleCancellableSupports.collectAsStateExt.initialAllowNull]
   ValueNotifier<T> collectAsState(
       {T? initial,
+      bool? initialAllowNull,
       T Function(Object error, StackTrace stackTrace)? onError,
       bool? cancelOnError,
       Cancellable? cancellable}) {
     ValueNotifier<T>? notifier;
+
+    // 兼容性处理
+    initialAllowNull ??=
+        AnLifecycleCancellableSupports.collectAsStateExt.initialAllowNull;
 
     ValueNotifier<T> createNotifier(T value) {
       if (cancellable == null) {
@@ -23,7 +31,7 @@ extension StreamToolsCollectAsStateExt<T> on Stream<T> {
 
     late StreamSubscription<T> subscription;
 
-    if (initial != null) {
+    if (initial is T && (initial != null || initialAllowNull)) {
       notifier = createNotifier(initial);
       subscription = listen(
         (event) {
@@ -72,9 +80,14 @@ extension FutureToolsCollectAsStateExt<T> on Future<T> {
   /// Collects the future as a [ValueNotifier].
   ValueNotifier<T> collectAsState(
       {T? initial,
+      bool? initialAllowNull,
       T Function(Object error, StackTrace stackTrace)? onError,
       Cancellable? cancellable}) {
     ValueNotifier<T>? notifier;
+
+    // 兼容性处理
+    initialAllowNull ??=
+        AnLifecycleCancellableSupports.collectAsStateExt.initialAllowNull;
 
     ValueNotifier<T> createNotifier(T value) {
       if (cancellable == null) {
@@ -84,7 +97,7 @@ extension FutureToolsCollectAsStateExt<T> on Future<T> {
       }
     }
 
-    if (initial != null) {
+    if (initial is T && (initial != null || initialAllowNull)) {
       notifier = createNotifier(initial);
       then((event) {
         notifier!.value = event;

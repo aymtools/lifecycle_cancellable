@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:an_lifecycle_cancellable/an_lifecycle_cancellable.dart';
+import 'package:an_lifecycle_cancellable/src/configs.dart';
 import 'package:cancellable/cancellable.dart';
 
 extension StreamDoneTimeoutExt<T> on Stream<T> {
@@ -63,7 +64,7 @@ extension StreamToolsExt<T> on Stream<T> {
   /// * [repeatError] 是否重复错误
   /// * [broadcast] 是否是广播Stream
   /// * [lazyListen] 是否延迟订阅；
-  /// 1. [lazyListen]值为[true]时，不会立即订阅，默认值；
+  /// 1. [lazyListen]值为[true]时，不会立即订阅，默认值[AnLifecycleCancellableSupports.streamToolsExt.repeatLatest.lazyListen]；
   /// a. 针对[source]为[broadcast]时，直到有第一个订阅时才会开始记录最后的值，被订阅之前的值都会被丢弃，之后有变化会更新最后一个值；
   /// b. 针对[source]不是[broadcast]时，会在第一个订阅时立即订阅发布流内所有的值，然后记录最后一个值，之后有变化会更新最后一个值；
   /// 2. [lazyListen]值为false时，会进行对源立即订阅；
@@ -75,7 +76,9 @@ extension StreamToolsExt<T> on Stream<T> {
       T Function()? onRepeatTimeout,
       bool repeatError = false,
       bool? broadcast,
-      bool lazyListen = true}) {
+      bool? lazyListen}) {
+    lazyListen ??= AnLifecycleCancellableSupports.streamToolsExt.repeatLatest.lazyListen;
+
     var done = false;
     _RepeatEntry<T>? latest;
     Object? cacheError;

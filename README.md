@@ -203,7 +203,7 @@ T withLifecycleEffect<T extends Object>({
 ### 对Steam 将Stream关联到lifecycle
 
 [state] 当大于指定的state时才会继续发送数据  
-[closeWhenCancel] 当destroy时 true调回用close false调用cancel
+[closeWhenCancel] 当lifecycle destroy 时，将stream done
 
 ```
   /// 将Stream关联到lifecycle
@@ -211,7 +211,7 @@ T withLifecycleEffect<T extends Object>({
   Stream<T> bindLifecycle(ILifecycle lifecycle,
       {LifecycleState state = LifecycleState.created,
       bool repeatLastOnStateAtLeast = false,
-      bool closeWhenCancel = false,
+      bool? closeWhenCancel,
       bool? cancelOnError})
 ```
 

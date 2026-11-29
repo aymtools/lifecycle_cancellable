@@ -1,20 +1,25 @@
 import 'dart:async';
 
+import 'package:an_lifecycle_cancellable/src/configs.dart';
 import 'package:an_lifecycle_cancellable/src/lifecycle/lifecycle_ext.dart';
 import 'package:anlifecycle/anlifecycle.dart';
 import 'package:cancellable/cancellable.dart';
 
 extension StreamLifecycleExt<T> on Stream<T> {
   /// 将Stream关联到lifecycle
-  /// * [repeatLastOnRestart] 是指当重新进入到状态时，是否发射之前的数据
+  /// * [state] 是指当重新进入到状态时，是否发射之前的数据; 默认为[LifecycleState.created]; 小于[LifecycleState.initialized]时则认为与生命周期无关 则直接返回
+  /// * [repeatLastOnStateAtLeast] 是指当重新进入到状态时，是否发射之前的数据
   /// * [closeWhenCancel] 当lifecycle destroy 时，将stream done **未来这里要与cancellable同步为true**
   Stream<T> bindLifecycle(ILifecycle lifecycle,
       {LifecycleState state = LifecycleState.created,
       @Deprecated('use repeatLastOnStateAtLeast v2.2.2')
       bool repeatLastOnRestart = false,
       bool repeatLastOnStateAtLeast = false,
-      bool closeWhenCancel = false,
+      bool? closeWhenCancel,
       bool? cancelOnError}) {
+    closeWhenCancel ??= AnLifecycleCancellableSupports
+        .streamLifecycleExt.bindLifecycle.closeWhenCancel;
+
     if (state < LifecycleState.initialized) {
       /// 如果与生命周期无关 则直接返回
       return this;

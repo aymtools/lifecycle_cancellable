@@ -9,10 +9,11 @@ typedef VoidCallBack = void Function();
 Expando<SingleListenerManager> _singleListener = Expando('_singleListener');
 
 class SingleListenerManager {
-  final functions = <VoidCallBack>{};
+  final functions = <VoidCallBack, Cancellable>{};
   final WeakReference<Listenable> _reference;
 
-  void _callback() => functions.toSet().forEach((element) => element.call());
+  void _callback() =>
+      functions.keys.toSet().forEach((element) => element.call());
 
   SingleListenerManager._(Listenable listenable)
       : _reference = WeakReference(listenable) {
@@ -21,7 +22,7 @@ class SingleListenerManager {
 
   void addListener(Cancellable cancellable, VoidCallback listener) {
     if (cancellable.isUnavailable) return;
-    functions.add(listener);
+    functions[listener] = cancellable;
     cancellable.onCancel.then((_) {
       functions.remove(listener);
       _check();
@@ -103,10 +104,24 @@ extension ChangeNotifierCancellable on ChangeNotifier {
       bindCancellable(cancellable);
 }
 
+Expando<Cancellable> _disposeKeepAlive = Expando('_disposeKeepAlive');
+
 extension ChangeNotifierCancellableV2<T extends ChangeNotifier> on T {
   /// 与Cancellable关联 当Cancellable cancel时调用dispose
   T bindCancellable(Cancellable cancellable) {
-    cancellable.onCancel.then((_) => dispose());
+    assert(
+      _disposeKeepAlive[this] == null,
+      'This ChangeNotifier ($runtimeType) has already been bound to a Cancellable.',
+    );
+    if (cancellable.isUnavailable) {
+      dispose();
+      return this;
+    }
+    _disposeKeepAlive[this] = cancellable;
+    cancellable.onCancel.then((_) {
+      _disposeKeepAlive[this] = null;
+      dispose();
+    });
     return this;
   }
 
@@ -212,25 +227,37 @@ extension ValueNotifierCancellable<T> on ValueNotifier<T> {
     }
 
     Completer<T> completer = Completer.sync();
-    if (cancellable == null || cancellable.isAvailable) {
-      final c = cancellable?.makeCancellable() ?? Cancellable();
+    final check = Cancellable();
 
-      void onValueChange() {
-        final v = value;
-        if (!completer.isCompleted && c.isAvailable && test(v)) {
-          completer.complete(v);
-          c.cancel();
-        }
+    void onValueChange() {
+      if (completer.isCompleted ||
+          check.isUnavailable ||
+          (cancellable?.isUnavailable == true)) {
+        return;
       }
 
-      addListener(onValueChange);
-      c.onCancel.then((ex) {
-        removeListener(onValueChange);
-        if (emitCancelledException == true && !completer.isCompleted) {
-          completer.completeError(ex);
+      try {
+        final v = value;
+        if (test(v)) {
+          completer.complete(v);
+          // 触发 onCancel，移除 onValueChange 后，父子 Cancellable 的强引用全部自动释放
+          check.cancel();
         }
-      });
+      } catch (e, st) {
+        if (!completer.isCompleted) {
+          completer.completeError(e, st);
+        }
+        check.cancel();
+      }
     }
+
+    addListener(onValueChange);
+    check.onCancel.then((ex) {
+      removeListener(onValueChange);
+      if (emitCancelledException == true && !completer.isCompleted) {
+        completer.completeError(ex);
+      }
+    });
     return completer.future;
   }
 }

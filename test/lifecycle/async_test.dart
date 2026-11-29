@@ -142,9 +142,63 @@ void main() {
           .handleLifecycleEvent(LifecycleEvent.destroy);
       streamController.add(7);
       await Future.delayed(Duration.zero);
-      subscription.cancel();
+      await subscription.cancel();
       streamController.close();
       expect(list, [2, 3, 5, 6]);
+    });
+
+    test('bindLifecycle() with closeWhenCancel=true closes stream on destroy',
+        () async {
+      LifecycleOwnerMock lifecycleOwner = LifecycleOwnerMock();
+      lifecycleOwner.lifecycleRegistry
+          .handleLifecycleEvent(LifecycleEvent.create);
+
+      final streamController = StreamController<int>();
+      // 显式指定 closeWhenCancel: true
+      final stream = streamController.stream
+          .bindLifecycle(lifecycleOwner, closeWhenCancel: true);
+
+      bool isDone = false;
+      final subscription = stream.listen((_) {}, onDone: () {
+        isDone = true;
+      });
+
+      // 模拟生命周期销毁，触发 cancellable 取消
+      lifecycleOwner.lifecycleRegistry
+          .handleLifecycleEvent(LifecycleEvent.destroy);
+      await Future.delayed(Duration.zero);
+
+      // closeWhenCancel 为 true 时，生命周期销毁触发 stream 的 onDone 完成流关闭
+      expect(isDone, true);
+      await subscription.cancel();
+      await streamController.close();
+    });
+
+    test('bindLifecycle() with closeWhenCancel=false does not close on destroy',
+        () async {
+      LifecycleOwnerMock lifecycleOwner = LifecycleOwnerMock();
+      lifecycleOwner.lifecycleRegistry
+          .handleLifecycleEvent(LifecycleEvent.create);
+
+      final streamController = StreamController<int>();
+      // 显式指定 closeWhenCancel: false
+      final stream = streamController.stream
+          .bindLifecycle(lifecycleOwner, closeWhenCancel: false);
+
+      bool isDone = false;
+      final subscription = stream.listen((_) {}, onDone: () {
+        isDone = true;
+      });
+
+      // 模拟生命周期销毁
+      lifecycleOwner.lifecycleRegistry
+          .handleLifecycleEvent(LifecycleEvent.destroy);
+      await Future.delayed(Duration.zero);
+
+      // closeWhenCancel 为 false 时，生命周期销毁不触发 onDone 流关闭
+      expect(isDone, false);
+      await subscription.cancel();
+      await streamController.close();
     });
   });
 }

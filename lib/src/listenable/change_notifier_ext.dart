@@ -228,6 +228,7 @@ extension ValueNotifierCancellable<T> on ValueNotifier<T> {
 
     Completer<T> completer = Completer.sync();
     final check = Cancellable();
+    cancellable?.onCancel.then(check.cancel);
 
     void onValueChange() {
       if (completer.isCompleted ||

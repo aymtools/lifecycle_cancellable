@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:an_lifecycle_cancellable/an_lifecycle_cancellable.dart';
 import 'package:an_lifecycle_cancellable/src/configs.dart';
 import 'package:cancellable/cancellable.dart';
 
@@ -77,7 +76,8 @@ extension StreamToolsExt<T> on Stream<T> {
       bool repeatError = false,
       bool? broadcast,
       bool? lazyListen}) {
-    lazyListen ??= AnLifecycleCancellableSupports.streamToolsExt.repeatLatest.lazyListen;
+    lazyListen ??=
+        AnLifecycleCancellableSupports.streamToolsExt.repeatLatest.lazyListen;
 
     var done = false;
     _RepeatEntry<T>? latest;

@@ -1,6 +1,15 @@
 ## 2.7.0
 
-* 
+* Add `AnLifecycleCancellableSupports` configuration center for unified compatibility management.
+* `Stream.collectAsState` and `Future.collectAsState`: add `initialAllowNull` parameter to allow `null` as a valid initial value for nullable types.
+* `Stream.bindLifecycle`: `closeWhenCancel` now defaults to `AnLifecycleCancellableSupports.streamLifecycleExt.bindLifecycle.closeWhenCancel`.
+* `Stream.repeatLatest`: `lazyListen` now defaults to `AnLifecycleCancellableSupports.streamToolsExt.repeatLatest.lazyListen`.
+* `ILifecycle.makeLiveCancellable`: `weakRef` now defaults to `AnLifecycleCancellableSupports.lifecycleObserverRegistryCancellableExt.makeLiveCancellable.weakRef`.
+* `ChangeNotifier.bindCancellable`:
+  * Assert against binding a `ChangeNotifier` to multiple `Cancellable` instances.
+  * Immediately dispose if the bound `Cancellable` is already cancelled.
+* `ValueNotifier.firstWhereValue`: optimize cancellation propagation and exception handling.
+* `SingleListenerManager`: associate listeners with `Cancellable` to ensure safe cleanup.
 
 ## 2.6.2
 

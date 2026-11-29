@@ -513,5 +513,51 @@ void main() {
       expect(list, [1, 2, 3]);
       expect(list2, [null, 3]);
     });
+
+    test('.repeatLatest() with lazyListen=false starts listening immediately',
+        () async {
+      final streamController = StreamController<int>.broadcast();
+      // 配置 lazyListen: false，非延迟监听模式
+      final stream = streamController.stream.repeatLatest(lazyListen: false);
+
+      // 在任何订阅者监听 stream 之前向广播流发射事件
+      streamController.add(99);
+      await Future.delayed(Duration.zero);
+
+      // 后续开始监听，由于已提前订阅源流并缓存了最新值，能立即收到 99
+      final list = <int>[];
+      final subscription = stream.listen(list.add);
+      await Future.delayed(Duration.zero);
+
+      await subscription.cancel();
+      await streamController.close();
+
+      expect(list, [99]);
+    });
+
+    test('.repeatLatest() with lazyListen=true (default) ignores prior events',
+        () async {
+      final streamController = StreamController<int>.broadcast();
+      // 默认 lazyListen: true，延迟监听模式
+      final stream = streamController.stream.repeatLatest(lazyListen: true);
+
+      // 在没有订阅者时发射事件，将被丢弃不会被缓存
+      streamController.add(99);
+      await Future.delayed(Duration.zero);
+
+      final list = <int>[];
+      final subscription = stream.listen(list.add);
+      await Future.delayed(Duration.zero);
+
+      // 订阅之后发射的事件正常被接收
+      streamController.add(100);
+      await Future.delayed(Duration.zero);
+
+      await subscription.cancel();
+      await streamController.close();
+
+      // 验证未监听到订阅前发射的 99，仅收到订阅后的 100
+      expect(list, [100]);
+    });
   });
 }

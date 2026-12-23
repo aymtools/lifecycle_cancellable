@@ -10,6 +10,10 @@
   * Immediately dispose if the bound `Cancellable` is already cancelled.
 * `ValueNotifier.firstWhereValue`: optimize cancellation propagation and exception handling.
 * `SingleListenerManager`: associate listeners with `Cancellable` to ensure safe cleanup.
+* Add `LifecycleCallbacksLauncherExt` and `LifecycleOwnerLifecycleCallbackLauncherExt`:
+  * `LifecycleCallbacks.repeatOnOwnerAttach`: continuously listen for `LifecycleOwner` attach events with optional `cancellable` and `test` filtering, reporting synchronous errors via `FlutterError.reportError` without interrupting subsequent events.
+  * `LifecycleCallbacks.launchWhenNextOwnerAttach` and `LifecycleCallbacks.launchWhenNextRegistryAttach`: one-shot attach listeners with optional `cancellable` and `test` filtering, automatic unregistration, and synchronous error reporting via `FlutterError.reportError`.
+  * `LifecycleOwner.repeatOnLifecycleOwnerAttach` and `LifecycleOwner.launchWhenNextLifecycleOwnerAttach`: listen for direct child `LifecycleOwner` attach events with destroyed-state protection, optional `cancellable` and `test` filtering, and synchronous error reporting via `FlutterError.reportError`.
 
 ## 2.6.2
 

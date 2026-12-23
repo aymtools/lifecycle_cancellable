@@ -9,6 +9,7 @@ export 'src/dialog/dialog_ext.dart';
 export 'src/dialog/navigator_ext.dart';
 export 'src/key/key.dart';
 export 'src/lifecycle/lifecycle_async.dart';
+export 'src/lifecycle/lifecycle_callbacks_ext.dart';
 export 'src/lifecycle/lifecycle_context_effect.dart';
 export 'src/lifecycle/lifecycle_controller.dart';
 export 'src/lifecycle/lifecycle_data.dart';

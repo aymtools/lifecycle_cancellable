@@ -1,4 +1,4 @@
-## 2.7.0
+## 2.7.0-pre.1
 
 * Add `AnLifecycleCancellableSupports` configuration center for unified compatibility management.
 * `Stream.collectAsState` and `Future.collectAsState`: add `initialAllowNull` parameter to allow `null` as a valid initial value for nullable types.
